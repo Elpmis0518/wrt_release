@@ -237,9 +237,25 @@ fi
 BUILD_ROOT="$BUILD_DIR"
 [[ "$BUILD_ROOT" == /* ]] || BUILD_ROOT="$REPO_ROOT/$BUILD_ROOT"
 
-"$BASE_PATH/update.sh" "$REPO_URL" "$REPO_BRANCH" "$BUILD_ROOT" "$COMMIT_HASH"
+WRT_DEVICE="$Dev" "$BASE_PATH/update.sh" "$REPO_URL" "$REPO_BRANCH" "$BUILD_ROOT" "$COMMIT_HASH"
 
 apply_config
+if [[ "$Dev" == cudy_tr3000_immwrt ]]; then
+    # RouteLink needs traffic to stay on the CPU. Keep the acceleration controls available.
+    defaults="$BUILD_ROOT/files/etc/uci-defaults"
+    mkdir -p "$defaults"
+    cat >"$defaults/zzzz-tr3000-routelink" <<'EOF'
+#!/bin/sh
+uci set 'firewall.@defaults[0].flow_offloading_hw=0'
+uci commit firewall
+if uci -q get turboacc.config >/dev/null; then
+    uci set turboacc.config.fastpath_mh_eth_hnat=0
+    uci commit turboacc
+fi
+exit 0
+EOF
+    chmod 755 "$defaults/zzzz-tr3000-routelink"
+fi
 print_config_fragment_summary
 remove_uhttpd_dependency
 

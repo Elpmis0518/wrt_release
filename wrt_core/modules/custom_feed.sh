@@ -122,6 +122,13 @@ install_custom_feed() {
         "nikkinikki-org/OpenWrt-nikki|https://github.com/nikkinikki-org/OpenWrt-nikki.git|main|nikki luci-app-nikki mihomo-meta"
     )
 
+    if [[ "${WRT_DEVICE:-}" == cudy_tr3000_immwrt ]]; then
+        custom_feed_sources+=(
+            "tsix2019/RouteLink|https://github.com/tsix2019/RouteLink.git|main|openwrt/routelinkd openwrt/luci-app-routelink"
+        )
+        required_feed_dirs+=(openwrt/routelinkd openwrt/luci-app-routelink)
+    fi
+
     feeds_path=$(get_feeds_path)
     custom_feed_name=$(get_custom_feed_name)
     custom_feed_dir=$(get_custom_feed_source_dir)
