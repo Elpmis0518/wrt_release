@@ -241,6 +241,9 @@ WRT_DEVICE="$Dev" "$BASE_PATH/update.sh" "$REPO_URL" "$REPO_BRANCH" "$BUILD_ROOT
 
 apply_config
 if [[ "$Dev" == cudy_tr3000_immwrt ]]; then
+    # Ship Adblock disabled without overriding saved settings on sysupgrade.
+    sed -i "s/option adb_enabled '1'/option adb_enabled '0'/" "$BUILD_ROOT/feeds/packages/net/adblock/files/adblock.conf"
+
     # RouteLink needs traffic to stay on the CPU. Keep the acceleration controls available.
     defaults="$BUILD_ROOT/files/etc/uci-defaults"
     mkdir -p "$defaults"
